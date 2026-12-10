@@ -21,12 +21,14 @@ let duelToken = null, duelInfo = null, duelPickedRole = null, duelPhase = '', du
 const shortcuts = {ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down',
   ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right'};
 const sprites = Array.from({length:7}, (_, i) => image('/assets/fighter-'+i+'.png'));
+// 孙悟空的七种形态贴图：0 不填，代表普通形态用 fighter-6.png。
+const forms = [null, ...Array.from({length:6}, (_, i) => image('/assets/fighter-6-form'+(i+1)+'.png'))];
 const ground = image('/assets/arena.jpg');
 const keys = new Set();
 const touch = {x:0, y:0};   // 触屏摇杆方向：与键盘方向合并后一起发给服务端
 const poses = new Map();
 let roles = [], stats = [], skills = [], teams = {}, players = [], state = null, reached = 0;
-let player = null, revision = 0, generation = 0, attackQueued = false, dashQueued = false, skillQueued = false, seq = 0;
+let player = null, revision = 0, generation = 0, attackQueued = false, dashQueued = false, skillQueued = false, ascendQueued = false, seq = 0;
 let limit = 30, failures = 0, lastRank = '', logRevision = '';
 let predicted = null, predictionAt = 0;
 
@@ -101,7 +103,7 @@ function persist(){
   }catch{}
 }
 function dropControls(){
-  keys.clear();attackQueued=false;dashQueued=false;skillQueued=false;
+  keys.clear();attackQueued=false;dashQueued=false;skillQueued=false;ascendQueued=false;
   touch.x=touch.y=0;
   const knob=$('touch-knob');
   if(knob)knob.style.transform='';
@@ -157,10 +159,10 @@ async function poll(){
       packet=null;
     }else if(player){
       const [dx,dy]=formControls();
-      const attack=attackQueued,dash=dashQueued,skill=skillQueued;
-      attackQueued=false;dashQueued=false;skillQueued=false;
+      const attack=attackQueued,dash=dashQueued,skill=skillQueued,ascend=ascendQueued;
+      attackQueued=false;dashQueued=false;skillQueued=false;ascendQueued=false;
       persistSequence(++seq);
-      packet=await request('/api/input',{token:player.token,seq,dx,dy,attack,dash,skill});
+      packet=await request('/api/input',{token:player.token,seq,dx,dy,attack,dash,skill,ascend});
       if(duelToken){
         // 进场后仍需关注对局阶段，否则结算页检测不到 over，会一直停在大屏提示。
         try{await handleDuelView(await request('/api/duel?token='+encodeURIComponent(duelToken)))}
@@ -205,8 +207,8 @@ function accept(next){
   }
   state=next; revision=next.rev; reached=performance.now();
   players=next.players.map(row=>{
-    const [id,name,role,x,y,hp,score,facing,shield,team,bonus,maxHp,combo,energy,stunned,skillActive,boosted,faceX,faceY,skillLeft,barrier,barrierLeft,slowLeft,cd]=row;
-    return {id,name,role,x,y,hp,score,facing,shield,team,bonus,maxHp,combo,energy,stunned,skillActive,boosted,faceX,faceY,skillLeft,barrier,barrierLeft,slowLeft,cd};
+    const [id,name,role,x,y,hp,score,facing,shield,team,bonus,maxHp,combo,energy,stunned,skillActive,boosted,faceX,faceY,skillLeft,barrier,barrierLeft,slowLeft,cd,form]=row;
+    return {id,name,role,x,y,hp,score,facing,shield,team,bonus,maxHp,combo,energy,stunned,skillActive,boosted,faceX,faceY,skillLeft,barrier,barrierLeft,slowLeft,cd,form:form||0};
   });
   if(player){
     const row=next.players.find(item=>item[0]===player.id);
@@ -228,7 +230,7 @@ function accept(next){
 
 function hud(){
   const own=players.find(p=>p.id===player?.id);
-  if(own)$('you').textContent=own.name+' · '+teams[own.team]+(own.bonus?' · 武器 +'+own.bonus:'')+(own.combo?' · '+own.combo+' 连击':'')+(own.boosted?' · 加速中':'')+(own.barrier?' · 护盾 '+own.barrier:'')+(own.slowLeft?' · 减速中':'');
+  if(own)$('you').textContent=own.name+' · '+teams[own.team]+(own.form?' · 形态 '+own.form:'')+(own.bonus?' · 武器 +'+own.bonus:'')+(own.combo?' · '+own.combo+' 连击':'')+(own.boosted?' · 加速中':'')+(own.barrier?' · 护盾 '+own.barrier:'')+(own.slowLeft?' · 减速中':'');
   const fill=$('energy-fill'), label=$('skill-state');
   if(own){
     fill.style.width=Math.min(100,own.energy)+'%';
@@ -590,11 +592,12 @@ function bindControls(){
     if(!player||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
        ['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;
     if(shortcuts[e.code]){e.preventDefault();keys.add(e.code)}
-    if(e.code==='KeyJ'||e.code==='KeyK'||e.code==='KeyL'){
+    if(e.code==='KeyJ'||e.code==='KeyK'||e.code==='KeyL'||e.code==='KeyR'){
       e.preventDefault();
       if(!e.repeat&&['combat','training','match','duel'].includes(state?.mode)&&!state.finished){
         if(e.code==='KeyJ')attackQueued=true;
         else if(e.code==='KeyK')dashQueued=true;
+        else if(e.code==='KeyR')ascendQueued=true;
         else skillQueued=true;
       }
     }
@@ -1065,7 +1068,7 @@ async function initTeacher(){
    initTeacher();
  }
   if(location.pathname==='/screen')document.body.classList.add('clean');
- startRenderer({canvas,ctx,size,poses,ground,sprites,color,teacher,showNames:()=>$('names').checked,onError:connectNotice,
+ startRenderer({canvas,ctx,size,poses,ground,sprites,forms,color,teacher,showNames:()=>$('names').checked,onError:connectNotice,
    frame:()=>{predictPosition(performance.now());return {player,players,state,reached,predicted}}});
  poll();
 })();

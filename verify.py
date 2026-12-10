@@ -1177,7 +1177,7 @@ class Checks(unittest.TestCase):
                     self.assertEqual(len({p["id"] for p in seated}),30)
                 state=json.loads(ask("/api/state"))
                 self.assertEqual(len(state["players"]),30)
-                self.assertEqual(len(state["players"][0]),24)
+                self.assertEqual(len(state["players"][0]),25)
             finally:
                 server.shutdown();t.join()
 

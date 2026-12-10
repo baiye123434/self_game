@@ -50,7 +50,7 @@ def strike(arena, p, players, now):
     # 技能的重要性会被稀释成"谁点得快谁有大招"。
     p.energy = min(SKILL_ENERGY_MAX, p.energy + SKILL_GAIN_HIT)
     chosen = [other for _, other in candidates[:mods.get("max_targets", 1)]]
-    raw = mods["damage"] + p.bonus_damage
+    raw = mods["damage"] + p.bonus_damage + p.form_bonus
     extra = mods.get("extra_hits", 0)
     second_ratio = mods.get("extra_hit_ratio", .5)
     other_ratio = mods.get("extra_target_ratio", .7)

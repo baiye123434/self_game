@@ -75,6 +75,8 @@ def handler_class(hub, addresses):
         "/game.js": ("game.js", "text/javascript; charset=utf-8"),
         "/assets/arena.jpg": ("assets/arena.jpg", "image/jpeg"),
         **{f"/assets/fighter-{i}.png": (f"assets/fighter-{i}.png", "image/png") for i in range(7)},
+        **{f"/assets/fighter-6-form{n}.png": (f"assets/fighter-6-form{n}.png", "image/png")
+           for n in range(1, 7)},
         **{f"/assets/anim/{role}/{act}/{i:02d}.png": (f"assets/anim/{role}/{act}/{i:02d}.png", "image/png")
            for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin")
            for act, n in (("attack", 12), ("move", 8)) for i in range(n)},
@@ -502,12 +504,15 @@ def handler_class(hub, addresses):
                             seq, dx, dy, attack = (body.get(k) for k in ("seq", "dx", "dy", "attack"))
                             dash = body.get("dash", False)
                             skill = body.get("skill", False)
+                            ascend = body.get("ascend", False)
                             if (type(seq) is not int or not 1 <= seq < 2**53
                                 or any(type(v) is not int or abs(v) > 1 for v in (dx, dy))
                                 or type(attack) is not bool or type(dash) is not bool
-                                or type(skill) is not bool):
+                                or type(skill) is not bool
+                                or type(ascend) is not bool):
                                 raise ValueError("输入编号或方向无效。")
-                            hub.submit(token, seq, dx, dy, attack, now, dash=dash, skill=skill)
+                            hub.submit(token, seq, dx, dy, attack, now,
+                                       dash=dash, skill=skill, ascend=ascend)
                             status, payload = 200, hub.state(token)
                 self.reply(status, payload)
             except (json.JSONDecodeError, UnicodeError):

@@ -3,6 +3,7 @@ from collections import deque
 import json, math, random, secrets, threading, time
 from config import (WIDTH, HEIGHT, MAX_PLAYERS, TEAM_CAPACITY, TEAMS, ROLES, MODE_LABELS,
     MATCH_SECONDS, PLAYER_TIMEOUT, SKILL_ENERGY_MAX, SKILL_GAIN_PER_SEC, ROLE_STATS,
+    FORM_ROLE, FORM_NAMES,
     TRAINING_DEFAULTS, DUEL_TOTAL, DUEL_SPAWNS, DUEL_REVIVES_PER_ROUND, DUEL_REVIVE_DELAY,
     DUEL_ROUNDS, DUEL_WIN_ROUNDS, DUEL_ROUND_BREAK, DUEL_TEAM_NAMES,
     DUEL_ROOM_DEFAULTS, DUEL_BOT_LEVELS)
@@ -468,6 +469,14 @@ class Arena:
                     and p.energy >= SKILL_ENERGY_MAX):
                 if cast(self, p, now):
                     p.energy = 0
+        # 变身：能量满时按一次升一阶，消耗全部能量。
+        for p in players:
+            want, p.ascend = p.ascend, False
+            if want and p.hp and p.role == FORM_ROLE and p.form < len(FORM_NAMES) - 1                     and p.energy >= SKILL_ENERGY_MAX:
+                p.form += 1
+                p.energy = 0
+                self.effect("burst", now, p.x, p.y - 20, p.role, 0, 1.0, .55)
+                self.event("ascend", player=p.name, form=p.form)
         # 场景道具与连击计时：决斗模式和教学战斗共用同一套机制。
         for rule in self.features:
             rule.tick(self, now)
@@ -572,7 +581,7 @@ class Arena:
         self.event("leave", player=p.name, player_id=p.id, reason=reason)
         self.publish(now)
 
-    def submit(self, token, seq, dx, dy, attack, now, dash=False, skill=False):
+    def submit(self, token, seq, dx, dy, attack, now, dash=False, skill=False, ascend=False):
         p = self.players[token]
         p.seen = now
         if seq <= p.seq:
@@ -583,6 +592,7 @@ class Arena:
         p.attack = p.attack or attack
         p.dash = p.dash or dash
         p.skill = p.skill or skill
+        p.ascend = p.ascend or ascend
         if was_moving and (dx or dy) and self.mode != "join" and not self.finished:
             self.event("move", player=p.name, dx=dx, dy=dy, seq=seq)
 
@@ -704,6 +714,18 @@ class Arena:
                     and now >= p.stunned_until and p.energy >= SKILL_ENERGY_MAX):
                 if cast(self, p, now):
                     p.energy = 0
+        # 变身：能量满按一次升一阶（教学/对战模式）。
+        for p in players:
+            if p.is_dummy:
+                continue
+            want, p.ascend = p.ascend, False
+            if (want and p.hp and combat and not self.finished
+                    and p.role == FORM_ROLE and p.form < len(FORM_NAMES) - 1
+                    and p.energy >= SKILL_ENERGY_MAX):
+                p.form += 1
+                p.energy = 0
+                self.effect("burst", now, p.x, p.y - 20, p.role, 0, 1.0, .55)
+                self.event("ascend", player=p.name, form=p.form)
         if combat:
             for rule in self.features:
                 rule.tick(self, now)
@@ -722,7 +744,8 @@ class Arena:
                    round(max(0, p.slow_until - now), 1),
                    # 攻击冷却就绪度 0..1：1 表示可以立刻出手。前端据此画冷却细条，
                    # 否则连按的人根本看不出自己在等冷却。
-                   round(max(0, min(1, 1 - (p.cooldown - now) / max(.01, p.stats["cooldown"]))), 2)
+                   round(max(0, min(1, 1 - (p.cooldown - now) / max(.01, p.stats["cooldown"]))), 2),
+                   p.form
                    ] for p in self.players.values()]
         effects = [[kind, round(now-stamp,3), x, y, role, angle, scale, life, reach]
                    for kind, stamp, x, y, role, angle, scale, life, reach in self.effects]

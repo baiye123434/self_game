@@ -1,7 +1,7 @@
 import {drawFeatures} from './feature_views.js';
 import {bodyAt, moveAt, drawAttack, drawFighter, drawImpact, drawSpin, drawSpinBody, drawEnergyPop, hasStrip, drawStrip, preloadStrips} from './attack_frames.js';
 // Canvas only: accepts server state, draws it, never changes game rules.
-export function startRenderer({canvas, ctx, size, poses, ground, sprites, color, teacher, showNames, onError, frame}){
+export function startRenderer({canvas, ctx, size, poses, ground, sprites, forms, color, teacher, showNames, onError, frame}){
  let player,players,state,reached,predicted,clock=performance.now(),sourceError='';
  let hitstop={until:0,start:0,seen:''};   // 命中顿帧状态：冻结动画时间并震屏，不动伤害判定
  preloadStrips();
@@ -119,7 +119,8 @@ function hitFlash(p, now){
 function sprite(p, now, animNow){
   const v=poses.get(p.id), {x,y}=v;
   if(!p.hp)return;
-  const hue=color(p.role), img=sprites[p.role], self=p.id===player?.id, dummy=p.team===0;
+  const formImg=forms && forms[p.form];
+  const hue=color(p.role), img=formImg||sprites[p.role], self=p.id===player?.id, dummy=p.team===0;
   circle(x,y+2,22,5);ctx.fillStyle='#080d16b3';ctx.fill();
   if(dummy){
     ctx.save();ctx.strokeStyle='#ff9c5c';ctx.lineWidth=2;

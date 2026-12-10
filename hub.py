@@ -35,9 +35,9 @@ class MultiArena:
             return self.arena_for(token)._payload
         return self.lobby._payload
 
-    def submit(self, token, seq, dx, dy, attack, now, dash=False, skill=False):
+    def submit(self, token, seq, dx, dy, attack, now, dash=False, skill=False, ascend=False):
         self.arena_for(token).submit(token, seq, dx, dy, attack, now,
-                                     dash=dash, skill=skill)
+                                     dash=dash, skill=skill, ascend=ascend)
 
     def leave(self, token, now, reason):
         arena = self.arena_for(token)

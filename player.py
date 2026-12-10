@@ -56,6 +56,8 @@ class Player:
     burst_left: int = 0
     burst_next: float = 0
     burst_hit: set = field(default_factory=set)
+    form: int = 0
+    ascend: bool = False
 
     def __post_init__(self):
         self.stats = ROLE_STATS[self.role]
@@ -73,6 +75,8 @@ class Player:
         self.combo, self.combo_until = 0, 0
         self.speed_boost, self.boost_until = 1.0, 0
         self.skill = False
+        self.ascend = False
+        self.form = 0
         self.energy = 0
         self.stunned_until = 0
         self.skill_active_until = 0
@@ -94,4 +98,10 @@ class Player:
         self.burst_next = 0
         self.burst_hit.clear()
 
-
+    @property
+    def form_bonus(self):
+        """形态额外伤害：只有孙悟空有形态，其余角色恒为 0。"""
+        from config import FORM_ROLE, FORM_DAMAGE
+        if self.role != FORM_ROLE:
+            return 0
+        return FORM_DAMAGE[min(self.form, len(FORM_DAMAGE) - 1)]
