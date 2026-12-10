@@ -907,7 +907,7 @@ const DRAWERS = [drawLiang, drawAdi, drawJaden, drawLuna, drawHuomian, drawNalin
 // 这六个数不是算出来的，是 /atk_lab 反解出来的：二分一个缩放比 s，使按 s 画出的
 // 可见末端正好等于 range，再取 range / s。光晕和半透明叠加都不随缩放线性变化，
 // 所以"设计末端 × 缩放比"这种算法会偏（阿迪就偏了 20px）。改了任何一笔画法都要重跑一遍。
-export const EFFECT_REACH = [88, 122, 92, 104, 93, 120];
+export const EFFECT_REACH = [88, 122, 92, 104, 93, 120, 88];
 
 // 在已 translate 到攻击原点、rotate 到攻击角度的 ctx 上绘制。
 // reach 为真实攻击距离（像素）；缺省 0 表示按设计尺寸原样绘制（预览页用）。
@@ -1148,3 +1148,11 @@ export function drawImpact(ctx, t, hue, style = 0) {
   }
   ctx.restore();
 }
+
+// ── 第 7 个角色：孙悟空（极简版，先复用第一个角色的骨架）──
+ATTACKS.push(ATTACKS[0]);
+MOVE_TUNING.push({lean:1, bob:2.4, leg:.40, arm:.30, armB:.68, armF:-.66});
+MOVES.push(MOVES[0]);
+DRAWERS.push(drawLiang);
+ROLE_NAMES.push('孙悟空');
+EFFECT_NAMES.push('气功冲击');

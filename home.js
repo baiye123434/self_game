@@ -838,7 +838,7 @@ async function ensureSpectatorRenderer() {
   const canvas = $('spectate-world');
   const ctx = canvas.getContext('2d', {alpha: false});
   const ground = new Image(); ground.src = '/assets/arena.jpg';
-  const sprites = Array.from({length: 6}, (_, i) => {
+  const sprites = Array.from({length: 7}, (_, i) => {
     const image = new Image(); image.src = '/assets/fighter-' + i + '.png'; return image;
   });
   const color = index => info?.roles?.[index]?.[2] || '#8cccf7';

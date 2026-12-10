@@ -55,7 +55,7 @@
 
 | 姓名 | 完整班级 | GitHub 账号 | 负责内容 | 测试报告 |
 | --- | --- | --- | --- | --- |
-| 谢广福 | 软件2504 | [baiye123434](https://github.com/baiye123434) | 游戏机制、触屏适配与前端特效 | [生命回复机制](./test-reports/regen.md) · [触屏摇杆](./test-reports/touch-controls.md) |
+| 谢广福 | 软件2504 | [baiye123434](https://github.com/baiye123434) | 游戏机制、触屏适配与前端特效 | [生命回复机制](./test-reports/regen.md) · [触屏摇杆](./test-reports/touch-controls.md) · [孙悟空上架](./test-reports/goku-role.md) |
 | 罗俊杰 | 软件2502 | [Luo-j-j](https://github.com/Luo-j-j) | 3v3 决斗流程、六角色技能系统、账号与大厅、多对局调度、道具经济与数值配置 | [完整对战版本](./test-reports/luo-j-j-full-baseline.md) |
 | 姜怡聪 | 软件2502 | — | 共同参与完整对战版本的开发、联调与测试验证 | [完整对战版本](./test-reports/luo-j-j-full-baseline.md) |
 

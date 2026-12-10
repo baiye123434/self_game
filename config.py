@@ -222,3 +222,17 @@ SKILL_TUNING = (
          knee_targets=3, knee_extra_ratio=.80,
          knee_vuln=.18, knee_vuln_duration=2.5),
 )
+
+# ── 第 7 个角色：孙悟空（基础形态）──
+ROLES = ROLES + [("孙悟空", "赛亚人", "#ffb347")]
+ROLE_STATS = ROLE_STATS + (
+    dict(hp=240, damage=30, range=86, cooldown=.70, speed=250, dash=96, dash_cooldown=1.45),
+)
+# 默认表随角色表一起变长，教师台"重置"才不会退回 6 条。
+DEFAULT_ROLE_STATS = tuple(dict(row) for row in ROLE_STATS)
+# 极简版：先复用第一个角色的技能引擎数值，仅换名字。
+SKILL_TUNING = SKILL_TUNING + (
+    dict(SKILL_TUNING[0], passive="赛亚人之血", passive_desc="闪避后短时间内下次攻击伤害提升，命中回能",
+         active="气功冲击",
+         active_desc="三段突进，每段独立结算；三段全中追加「崩」效果"),
+)

@@ -86,3 +86,6 @@ class EdgeKick:
         p.skill_state.pop("edge_hit", None)
 
 PASSIVES = (GuardedFist(), ChargeStrike(), ComboFists(), Whirlwind(), ToughSkin(), EdgeKick())
+
+# 孙悟空：极简版先复用「以柔克刚」的实现
+PASSIVES = PASSIVES + (GuardedFist(),)

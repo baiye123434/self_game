@@ -20,7 +20,7 @@ let trainingDefaults = null;
 let duelToken = null, duelInfo = null, duelPickedRole = null, duelPhase = '', duelReturning = false;
 const shortcuts = {ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down',
   ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right'};
-const sprites = Array.from({length:6}, (_, i) => image('/assets/fighter-'+i+'.png'));
+const sprites = Array.from({length:7}, (_, i) => image('/assets/fighter-'+i+'.png'));
 const ground = image('/assets/arena.jpg');
 const keys = new Set();
 const touch = {x:0, y:0};   // 触屏摇杆方向：与键盘方向合并后一起发给服务端
@@ -650,6 +650,7 @@ function eventText(e){
   if(e.kind==='dash')return e.player+' 闪避位移 {dx:'+e.dx+', dy:'+e.dy+'}';
   if(e.kind==='hit')return e.player+' 命中 '+e.target+' · 距离 '+e.distance+' · 对方生命值 '+e.hp+' · 当前 '+e.score+' 分';
   if(e.kind==='miss')return e.player+' 攻击未命中 · 范围内没有可命中的角色';
+  if(e.kind==='block')return e.player+' 攻击被 '+e.target+' 的出生护盾挡下';
   if(e.kind==='mode')return '教师切换到 '+e.label;
   if(e.kind==='training')return '训练参数已更新 · '+Object.entries(e.config||{}).map(([k,v])=>k+'='+v).join('，');
   return '本轮结束，服务端已保留本轮结果';

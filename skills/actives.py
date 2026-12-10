@@ -276,3 +276,6 @@ class Knee:
             arena.effect("vuln", now, target.x, target.y - 24, p.role, 0, 1.0, .5)
 
 ACTIVES = (BurstDash(), Stomp(), Rush(), Spin(), Charge(), Knee())
+
+# 孙悟空：极简版先复用「三段寸劲」的实现
+ACTIVES = ACTIVES + (BurstDash(),)

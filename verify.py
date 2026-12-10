@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.request import build_opener,ProxyHandler,Request
 from urllib.error import HTTPError
+from config import ROLES, ROLE_STATS as CONFIG_ROLE_STATS
 from room import Arena
 from hub import MultiArena
 from accounts import AccountStore, hash_password, normalize
@@ -1168,9 +1169,9 @@ class Checks(unittest.TestCase):
                 self.assertTrue(ask("/net.js"))
                 self.assertIn(f"192.168.1.23:{server.server_port}".encode(),ask("/api/room"))
                 info=json.loads(ask("/api/info"))
-                self.assertEqual(len(info["stats"]),6)
+                self.assertEqual(len(info["stats"]), len(ROLES))
                 self.assertEqual(info["stats"][4]["hp"],260)
-                self.assertEqual(len(info["skills"]),6)
+                self.assertEqual(len(info["skills"]), len(ROLES))
                 with ThreadPoolExecutor(max_workers=30) as pool:
                     seated=list(pool.map(lambda i: json.loads(ask("/api/join",{"name":f"学员{i}","role":i%6,"team":i//5+1})),range(30)))
                     self.assertEqual(len({p["id"] for p in seated}),30)
@@ -2240,7 +2241,7 @@ class TeacherAdminChecks(unittest.TestCase):
         from room import ROLE_STATS as ROOM_ROLE_STATS
         status, payload = self.ask(self.auth, "/api/admin/roles")
         self.assertEqual(status, 200)
-        self.assertEqual(len(payload["stats"]), 6)
+        self.assertEqual(len(payload["stats"]), len(ROLES))
         changed = [dict(row) for row in payload["stats"]]
         changed[0]["hp"] = 333
         status, payload = self.ask(self.auth, "/api/admin/roles", {"stats": changed})
@@ -2520,7 +2521,7 @@ class FrontendDuelChecks(unittest.TestCase):
         from config import ROLE_STATS
         table = re.search(r"EFFECT_REACH = \[([^\]]+)\]", frames).group(1)
         design = [float(v) for v in table.split(",")]
-        self.assertEqual(len(design), 6)
+        self.assertEqual(len(design), len(ROLE_STATS))
         for i, row in enumerate(ROLE_STATS):
             ratio = row["range"] / design[i]
             self.assertGreater(ratio, .45, f"角色{i} 的光效基准过大，缩放会被下限截断")
