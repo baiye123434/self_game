@@ -59,6 +59,13 @@ class Player:
     burst_hit: set = field(default_factory=set)
     form: int = 0
     ascend: bool = False
+    # 形态解锁进度：form_ready = 下一阶条件已达成；form_damaged = 本阶内被打到过残血。
+    # train_rooms / dodge_count 是超蓝与自在极意的计数位，后续 PR 复用。
+    form_ready: bool = False
+    form_damaged: bool = False
+    form_teammate_fell: bool = False
+    train_rooms: int = 0
+    dodge_count: int = 0
 
     def __post_init__(self):
         self.stats = ROLE_STATS[self.role]
@@ -79,6 +86,11 @@ class Player:
         self.skill = False
         self.ascend = False
         self.form = 0
+        self.form_ready = False
+        self.form_damaged = False
+        self.form_teammate_fell = False
+        self.train_rooms = 0
+        self.dodge_count = 0
         self.energy = 0
         self.stunned_until = 0
         self.skill_active_until = 0

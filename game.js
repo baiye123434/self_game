@@ -23,6 +23,7 @@ const shortcuts = {ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down',
 const sprites = Array.from({length:7}, (_, i) => image('/assets/fighter-'+i+'.png'));
 // 孙悟空的七种形态贴图：0 不填，代表普通形态用 fighter-6.png。
 const forms = [null, ...Array.from({length:6}, (_, i) => image('/assets/fighter-6-form'+(i+1)+'.png'))];
+const formNames = ['普通','超赛1','超赛2','超赛3','超赛4','超蓝','自在极意'];
 const ground = image('/assets/arena.jpg');
 const keys = new Set();
 const touch = {x:0, y:0};   // 触屏摇杆方向：与键盘方向合并后一起发给服务端
@@ -230,7 +231,7 @@ function accept(next){
 
 function hud(){
   const own=players.find(p=>p.id===player?.id);
-  if(own)$('you').textContent=own.name+' · '+teams[own.team]+(own.form?' · 形态 '+own.form:'')+(own.bonus?' · 武器 +'+own.bonus:'')+(own.combo?' · '+own.combo+' 连击':'')+(own.boosted?' · 加速中':'')+(own.barrier?' · 护盾 '+own.barrier:'')+(own.slowLeft?' · 减速中':'');
+  if(own)$('you').textContent=own.name+' · '+teams[own.team]+(own.form?' · '+(formNames[own.form]||('形态 '+own.form)):'')+(own.bonus?' · 武器 +'+own.bonus:'')+(own.combo?' · '+own.combo+' 连击':'')+(own.boosted?' · 加速中':'')+(own.barrier?' · 护盾 '+own.barrier:'')+(own.slowLeft?' · 减速中':'');
   const fill=$('energy-fill'), label=$('skill-state');
   if(own){
     fill.style.width=Math.min(100,own.energy)+'%';
@@ -650,6 +651,11 @@ function eventText(e){
   if(e.kind==='boost')return e.player+' 踏入加速带 · 移速 ×'+e.boost+(e.energy?' · 能量 +'+e.energy:'');
   if(e.kind==='combo')return e.player+' 达成 '+e.hits+' 连击';
   if(e.kind==='skill')return e.player+' 释放【'+e.skill+'】· 目标 '+e.target;
+  if(e.kind==='ascend')return e.player+' 变身 · '+e.form_name+'（第 '+e.form+' 阶）';
+  if(e.kind==='ascend_blocked')return e.player+' 变身条件未达成 · '+e.hint;
+  if(e.kind==='form_low')return e.player+' 被打至残血 · 回血到三分之一可突破 '+e.form_name;
+  if(e.kind==='form_ready')return e.player+' 满足突破条件 · '+e.form_name+' 可以按 R 变身';
+  if(e.kind==='form_progress')return e.player+' 形态解锁进度 · '+e.reason+' · 可冲击 '+e.form_name;
   if(e.kind==='dash')return e.player+' 闪避位移 {dx:'+e.dx+', dy:'+e.dy+'}';
   if(e.kind==='hit')return e.player+' 命中 '+e.target+' · 距离 '+e.distance+' · 对方生命值 '+e.hp+' · 当前 '+e.score+' 分';
   if(e.kind==='miss')return e.player+' 攻击未命中 · 范围内没有可命中的角色';

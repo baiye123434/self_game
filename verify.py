@@ -2924,5 +2924,107 @@ class FrontendDuelChecks(unittest.TestCase):
                        "sessionStorage.getItem('arena-teacher-test')"):
             self.assertIn(marker, game)
 
+class FormUnlockChecks(unittest.TestCase):
+    """第 7 个角色：形态按条件解锁，攒满能量也不再能随便按 R。"""
+
+    def _pair(self):
+        from rules.forms import FormRule
+        from config import FORM_ROLE
+        a = Arena([FormRule()])
+        p, _ = a.join("悟空", FORM_ROLE, 0, 1)
+        mate, _ = a.join("队友", 0, 0, 1)
+        enemy, _ = a.join("对手", 1, 0, 2)
+        a.set_mode("combat", 0)
+        return a, p, mate, enemy
+
+    def test_full_energy_alone_cannot_ascend(self):
+        from config import SKILL_ENERGY_MAX, FORM_UNLOCK_LABELS
+        a, p, mate, enemy = self._pair()
+        x = a.players[p]
+        x.energy = SKILL_ENERGY_MAX
+        a.submit(p, 1, 0, 0, False, 0, ascend=True)
+        a.step(.1, .05)
+        self.assertEqual(x.form, 0)
+        self.assertEqual(x.energy, SKILL_ENERGY_MAX)   # 条件没达成就不扣能量
+        blocked = [e for e in a.log if e["kind"] == "ascend_blocked"]
+        self.assertTrue(blocked)
+        self.assertEqual(blocked[-1]["hint"], FORM_UNLOCK_LABELS["teammate"])
+
+    def test_teammate_fall_unlocks_first_form(self):
+        from config import SKILL_ENERGY_MAX
+        a, p, mate, enemy = self._pair()
+        x, y, z = a.players[p], a.players[mate], a.players[enemy]
+        apply_damage(a, z, y, y.max_hp, .1)          # 队友被打倒
+        self.assertTrue(x.form_teammate_fell)
+        x.energy = SKILL_ENERGY_MAX
+        a.submit(p, 1, 0, 0, False, .2, ascend=True)
+        a.step(.2, .05)
+        self.assertEqual(x.form, 1)
+        self.assertEqual(x.energy, 0)
+        self.assertTrue(any(e["kind"] == "ascend" for e in a.log))
+
+    def test_low_hp_then_heal_breaks_through(self):
+        from config import SKILL_ENERGY_MAX
+        a, p, mate, enemy = self._pair()
+        x = a.players[p]
+        x.form = 1
+        x.hp = int(x.max_hp * .10)
+        a.step(.1, .05)
+        self.assertTrue(x.form_damaged)
+        self.assertFalse(x.form_ready)
+        x.hp = int(x.max_hp * .40)
+        a.step(.2, .05)
+        self.assertTrue(x.form_ready)
+        x.energy = SKILL_ENERGY_MAX
+        a.submit(p, 2, 0, 0, False, .3, ascend=True)
+        a.step(.3, .05)
+        self.assertEqual(x.form, 2)
+        self.assertFalse(x.form_damaged)   # 下一阶要重新被打残
+
+    def test_training_room_and_dodge_gates(self):
+        from config import FORM_TRAINING_ROOMS, FORM_DODGE_COUNT
+        a, p, mate, enemy = self._pair()
+        x = a.players[p]
+        x.form = 4
+        a.step(.1, .05)
+        self.assertFalse(x.form_ready)
+        x.train_rooms = FORM_TRAINING_ROOMS
+        a.step(.2, .05)
+        self.assertTrue(x.form_ready)
+        x.form, x.form_ready = 5, False
+        x.dodge_count = FORM_DODGE_COUNT - 1
+        a.step(.3, .05)
+        self.assertFalse(x.form_ready)
+        x.dodge_count = FORM_DODGE_COUNT
+        a.step(.4, .05)
+        self.assertTrue(x.form_ready)
+
+    def test_training_mode_lets_you_try_forms(self):
+        from rules.forms import FormRule
+        from config import FORM_ROLE, SKILL_ENERGY_MAX
+        a = Arena([FormRule()])
+        p, _ = a.join("悟空", FORM_ROLE, 0, 1)
+        a.set_mode("training", 0)
+        x = a.players[p]
+        x.energy = SKILL_ENERGY_MAX
+        a.submit(p, 1, 0, 0, False, .1, ascend=True)
+        a.step(.1, .05)
+        self.assertEqual(x.form, 1)
+
+    def test_respawn_clears_form_progress(self):
+        a, p, mate, enemy = self._pair()
+        x = a.players[p]
+        x.form = 2
+        x.train_rooms = 4
+        x.dodge_count = 7
+        x.form_damaged = x.form_teammate_fell = x.form_ready = True
+        x.spawn(1.0)
+        self.assertEqual((x.form, x.train_rooms, x.dodge_count), (0, 0, 0))
+        self.assertFalse(x.form_damaged or x.form_teammate_fell or x.form_ready)
+
+    def test_form_rule_is_registered(self):
+        from rules.forms import FormRule
+        self.assertTrue(any(isinstance(rule, FormRule) for rule in make_features()))
+
 if __name__=="__main__":
     unittest.main(verbosity=2)

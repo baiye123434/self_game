@@ -23,6 +23,11 @@ def apply_damage(arena, attacker, victim, amount, now):
     if getattr(arena, "mode", None) == "training" and hasattr(arena, "train_stats"):
         arena.track_damage(attacker, victim, actual, amount, now)
     if killed:
+        # 规则层的击倒钩子：孙悟空的「队友阵亡」就靠这一下记账。
+        for rule in getattr(arena, "features", ()):
+            on_kill = getattr(rule, "on_kill", None)
+            if on_kill:
+                on_kill(arena, attacker, victim, now)
         if getattr(victim, "is_dummy", False):
             # 假人立即满血复活，方便连续测试
             victim.hp = victim.max_hp

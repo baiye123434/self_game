@@ -241,3 +241,19 @@ SKILL_TUNING = SKILL_TUNING + (
 FORM_ROLE = 6
 FORM_NAMES = ("普通", "超赛1", "超赛2", "超赛3", "超赛4", "超蓝", "自在极意")
 FORM_DAMAGE = (0, 10, 20, 35, 50, 80, 120)
+
+# ── 形态的解锁条件：能量满只是前提，条件达成才变得了身 ──
+# 第 i 项 = 从 i 阶升到 i+1 阶的门槛。
+# "training" / "dodge" 的计数来源（训练室道具、闪避判定）在后续 PR 里补，
+# 这里先把闸门和计数位立起来，条件本身照常生效。
+FORM_UNLOCK = ("teammate", "low_hp", "low_hp", "low_hp", "training", "dodge")
+FORM_UNLOCK_LABELS = {
+    "teammate": "需要一名队友先倒下",
+    "low_hp": "需要先被打到残血、再回血到三分之一",
+    "training": "需要 10 个训练室",
+    "dodge": "需要在战斗中闪避 81 次攻击",
+}
+FORM_LOW_HP_RATIO = .18      # 低于满血 18% 算「被打残」
+FORM_BREAK_HP_RATIO = .34    # 回血到三分之一左右即算「突破」（略高于 1/3，避开浮点误差）
+FORM_TRAINING_ROOMS = 10     # 超蓝门槛
+FORM_DODGE_COUNT = 81        # 自在极意门槛

@@ -3,12 +3,13 @@ from collections import deque
 import json, math, random, secrets, threading, time
 from config import (WIDTH, HEIGHT, MAX_PLAYERS, TEAM_CAPACITY, TEAMS, ROLES, MODE_LABELS,
     MATCH_SECONDS, PLAYER_TIMEOUT, SKILL_ENERGY_MAX, SKILL_GAIN_PER_SEC, ROLE_STATS,
-    FORM_ROLE, FORM_NAMES,
+    FORM_ROLE, FORM_NAMES, FORM_UNLOCK, FORM_UNLOCK_LABELS,
     TRAINING_DEFAULTS, DUEL_TOTAL, DUEL_SPAWNS, DUEL_REVIVES_PER_ROUND, DUEL_REVIVE_DELAY,
     DUEL_ROUNDS, DUEL_WIN_ROUNDS, DUEL_ROUND_BREAK, DUEL_TEAM_NAMES,
     DUEL_ROOM_DEFAULTS, DUEL_BOT_LEVELS)
 from player import Player
 from rules.combat import strike
+from rules.forms import condition_ready
 from skills import emit, cast
 from skills.common import apply_damage, clamp
 from duel import DuelState
@@ -469,14 +470,11 @@ class Arena:
                     and p.energy >= SKILL_ENERGY_MAX):
                 if cast(self, p, now):
                     p.energy = 0
-        # 变身：能量满时按一次升一阶，消耗全部能量。
+        # 变身：能量满 + 解锁条件达成，按一次升一阶并清空能量。
         for p in players:
             want, p.ascend = p.ascend, False
-            if want and p.hp and p.role == FORM_ROLE and p.form < len(FORM_NAMES) - 1                     and p.energy >= SKILL_ENERGY_MAX:
-                p.form += 1
-                p.energy = 0
-                self.effect("burst", now, p.x, p.y - 20, p.role, 0, 1.0, .55)
-                self.event("ascend", player=p.name, form=p.form)
+            if want:
+                self.ascend_step(p, now)
         # 场景道具与连击计时：决斗模式和教学战斗共用同一套机制。
         for rule in self.features:
             rule.tick(self, now)
@@ -714,22 +712,40 @@ class Arena:
                     and now >= p.stunned_until and p.energy >= SKILL_ENERGY_MAX):
                 if cast(self, p, now):
                     p.energy = 0
-        # 变身：能量满按一次升一阶（教学/对战模式）。
+        # 变身：能量满 + 解锁条件达成，按一次升一阶（教学/对战/训练场）。
         for p in players:
             if p.is_dummy:
                 continue
             want, p.ascend = p.ascend, False
-            if (want and p.hp and combat and not self.finished
-                    and p.role == FORM_ROLE and p.form < len(FORM_NAMES) - 1
-                    and p.energy >= SKILL_ENERGY_MAX):
-                p.form += 1
-                p.energy = 0
-                self.effect("burst", now, p.x, p.y - 20, p.role, 0, 1.0, .55)
-                self.event("ascend", player=p.name, form=p.form)
+            if want and combat and not self.finished:
+                self.ascend_step(p, now)
         if combat:
             for rule in self.features:
                 rule.tick(self, now)
         self.publish(now)
+
+    def ascend_step(self, p, now):
+        """孙悟空升一阶：能量满只是前提，还要解锁条件达成。
+
+        条件没达成不消耗能量，只记一条提示，让玩家知道差在哪；
+        训练场没有队友、也难稳稳挨到残血，条件无从达成，直接放行方便试形态。
+        """
+        if p.role != FORM_ROLE or not p.hp or p.form >= len(FORM_NAMES) - 1:
+            return False
+        if p.energy < SKILL_ENERGY_MAX:
+            return False
+        # 条件现算一次：按下 R 的这一帧，条件可能刚达成、规则还没 tick 到。
+        if not (p.form_ready or condition_ready(self, p) or self.mode == "training"):
+            self.event("ascend_blocked", player=p.name, form=p.form + 1,
+                       hint=FORM_UNLOCK_LABELS.get(FORM_UNLOCK[p.form], ""))
+            return False
+        p.form += 1
+        p.energy = 0
+        p.form_ready = False
+        p.form_damaged = False
+        self.effect("burst", now, p.x, p.y - 20, p.role, 0, 1.0, .55)
+        self.event("ascend", player=p.name, form=p.form, form_name=FORM_NAMES[p.form])
+        return True
 
     def publish(self, now):
         self.revision += 1
