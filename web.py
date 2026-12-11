@@ -78,10 +78,12 @@ def handler_class(hub, addresses):
         **{f"/assets/fighter-6-form{n}.png": (f"assets/fighter-6-form{n}.png", "image/png")
            for n in range(1, 7)},
         **{f"/assets/anim/{role}/{act}/{i:02d}.png": (f"assets/anim/{role}/{act}/{i:02d}.png", "image/png")
-           for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin", "goku")
+           for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin", "goku",
+                        "goku-f1", "goku-f2", "goku-f3", "goku-f4", "goku-f5", "goku-f6")
            for act, n in (("attack", 12), ("move", 8)) for i in range(n)},
         **{f"/assets/anim/{role}/{sheet}.png": (f"assets/anim/{role}/{sheet}.png", "image/png")
-           for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin", "goku")
+           for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin", "goku",
+                        "goku-f1", "goku-f2", "goku-f3", "goku-f4", "goku-f5", "goku-f6")
            for sheet in ("attack_sheet", "move_sheet")},
     }
     static = {url: ((ROOT / relative).read_bytes(), mime)

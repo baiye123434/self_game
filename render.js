@@ -197,8 +197,8 @@ function sprite(p, now, animNow){
   const phase=attack?attack.t:(moving?(animNow/560)%1:0);
   // 逐帧优先，素材未就绪回退骨架姿态；残影取稍早相位形成运动拖尾（次级运动）。
   const drawBody=(ph)=>{
-    // 变身形态没有逐帧素材，直接画形态贴图；基础形态走逐帧动作。
-    if(!formImg && drawStrip(ctx,p.role,action,ph,h))return;
+    // 每个形态都有自己的逐帧目录；没有素材就退回形态贴图（静图）。
+    if(drawStrip(ctx,p.role,action,ph,h,p.form||0))return;
     const pose=attack?bodyAt(p.role,ph):moveAt(p.role,ph);
     drawFighter(ctx,img,p.role,pose,h,hue);
   };

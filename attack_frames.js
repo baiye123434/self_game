@@ -1027,15 +1027,26 @@ export const STRIP_COUNTS = {attack: 12, move: 8};
 export const STRIP_H = 64;
 // 攻击 12 帧的归一化时刻（非均匀：预备舒展、命中段更密、回正渐慢）。
 const ATTACK12_TIMES = [0, .06, .12, .22, .30, .38, .46, .54, .62, .72, .84, 1];
+// 有形态的角色：每个形态一套逐帧目录，下标 0 就是 STRIP_DIRS 里的基础形态。
+const FORM_STRIPS = {
+  6: ['goku', 'goku-f1', 'goku-f2', 'goku-f3', 'goku-f4', 'goku-f5', 'goku-f6'],
+};
 const stripImgs = new Map();
-const key = (role, action, i) => role + ':' + action + ':' + i;
+const key = (dir, action, i) => dir + ':' + action + ':' + i;
+function dirFor(role, form = 0) {
+  const forms = FORM_STRIPS[role];
+  if (forms && forms[form]) return forms[form];
+  return STRIP_DIRS[role];
+}
 
 export function preloadStrips(base = '') {
-  for (const role of Object.keys(STRIP_DIRS)) {
+  const dirs = new Set(Object.values(STRIP_DIRS));
+  for (const forms of Object.values(FORM_STRIPS)) forms.forEach((d) => dirs.add(d));
+  for (const role of dirs) {
     for (const action of ['attack', 'move']) {
       for (let i = 0; i < STRIP_COUNTS[action]; i++) {
         const im = new Image();
-        im.src = base + '/assets/anim/' + STRIP_DIRS[role] + '/' + action + '/'
+        im.src = base + '/assets/anim/' + role + '/' + action + '/'
                  + String(i).padStart(2, '0') + '.png';
         stripImgs.set(key(role, action, i), im);
       }
@@ -1043,8 +1054,8 @@ export function preloadStrips(base = '') {
   }
 }
 
-export function hasStrip(role) {
-  return Object.prototype.hasOwnProperty.call(STRIP_DIRS, role);
+export function hasStrip(role, form = 0) {
+  return !!dirFor(role, form);
 }
 
 function attackIndex(t) {
@@ -1056,12 +1067,13 @@ function attackIndex(t) {
 
 // 在已 translate 到脚底原点、已按 facing 镜像的 ctx 上贴当前帧。
 // 返回 false 表示该角色无逐帧资产或素材未就绪，调用方回退到骨架姿态。
-export function drawStrip(ctx, role, action, phase, h) {
-  if (!hasStrip(role)) return false;
+export function drawStrip(ctx, role, action, phase, h, form = 0) {
+  const dir = dirFor(role, form);
+  if (!dir) return false;
   const idx = action === 'attack'
     ? attackIndex(phase)
     : ((Math.floor(phase * STRIP_COUNTS.move) % STRIP_COUNTS.move) + STRIP_COUNTS.move) % STRIP_COUNTS.move;
-  const im = stripImgs.get(key(role, action, idx));
+  const im = stripImgs.get(key(dir, action, idx));
   if (!im || !im.complete || !im.naturalWidth) return false;
   const s = h / STRIP_H;
   const dw = im.naturalWidth * s, dh = im.naturalHeight * s;

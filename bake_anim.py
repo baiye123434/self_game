@@ -276,6 +276,13 @@ ROLES = {
     "huomian": dict(src="assets/fighter-4.png", power=0.85, lean=0.70),
     "nalin": dict(src="assets/fighter-5.png", power=1.05, lean=1.00),
     "goku": dict(src="assets/fighter-6.png", power=1.10, lean=1.15),
+    # 孙悟空的六个进阶形态：同一套姿态，各自烘焙一套帧。
+    "goku-f1": dict(src="assets/fighter-6-form1.png", power=1.16, lean=1.20),
+    "goku-f2": dict(src="assets/fighter-6-form2.png", power=1.18, lean=1.22),
+    "goku-f3": dict(src="assets/fighter-6-form3.png", power=1.22, lean=1.26),
+    "goku-f4": dict(src="assets/fighter-6-form4.png", power=1.26, lean=1.30),
+    "goku-f5": dict(src="assets/fighter-6-form5.png", power=1.30, lean=1.34),
+    "goku-f6": dict(src="assets/fighter-6-form6.png", power=1.34, lean=1.38),
 }
 
 
