@@ -200,10 +200,12 @@ function sprite(p, now, animNow){
   const drawBody=(ph)=>{
     // 站着不动：直接画站立立绘（不套骨架姿态），原图不做任何变形。
     if(!attack && !moving){
-      const s=h/(img.naturalHeight||h);
-      ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(img,-img.naturalWidth*s/2,-img.naturalHeight*s,img.naturalWidth*s,img.naturalHeight*s);
-      return;
+      if(img && img.naturalHeight){
+        const s=h/img.naturalHeight;
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(img,-img.naturalWidth*s/2,-img.naturalHeight*s,img.naturalWidth*s,img.naturalHeight*s);
+      }
+      return;   // 贴图没加载好就这帧不画，绝不能算出 Infinity 把整帧绘制打断
     }
     // 每个形态都有自己的逐帧目录；没有素材就退回形态贴图（静图）。
     if(drawStrip(ctx,p.role,action,ph,h,p.form||0))return;
