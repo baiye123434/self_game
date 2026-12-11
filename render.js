@@ -198,9 +198,11 @@ function sprite(p, now, animNow){
   const phase=attack?attack.t:(moving?(animNow/660)%1:0);
   // 逐帧优先，素材未就绪回退骨架姿态；残影取稍早相位形成运动拖尾（次级运动）。
   const drawBody=(ph)=>{
-    // 站着不动：回到站立立绘，不再停在跑动中间帧。
+    // 站着不动：直接画站立立绘（不套骨架姿态），原图不做任何变形。
     if(!attack && !moving){
-      drawFighter(ctx,img,p.role,moveAt(p.role,0),h,hue);
+      const s=h/(img.naturalHeight||h);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(img,-img.naturalWidth*s/2,-img.naturalHeight*s,img.naturalWidth*s,img.naturalHeight*s);
       return;
     }
     // 每个形态都有自己的逐帧目录；没有素材就退回形态贴图（静图）。
