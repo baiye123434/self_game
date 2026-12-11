@@ -2556,7 +2556,7 @@ class FrontendDuelChecks(unittest.TestCase):
         self.assertIn("math.atan2(target.y - p.y, target.x - p.x)", combat)
 
     def test_baked_frames_exist_for_all_roles(self):
-        for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin"):
+        for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin", "goku"):
             for i in range(12):
                 self.assertTrue(os.path.exists("assets/anim/%s/attack/%02d.png" % (role, i)), role)
             for i in range(8):
@@ -2581,7 +2581,7 @@ class FrontendDuelChecks(unittest.TestCase):
             self.assertIn(marker, frames)
         for marker in ("import {bodyAt, moveAt, drawAttack, drawFighter, drawImpact, drawSpin, drawSpinBody, drawEnergyPop, hasStrip, drawStrip, preloadStrips} from './attack_frames.js';",
                        "function attackFor(p, now)",
-                       "if(drawStrip(ctx,p.role,action,ph,h))return;",
+                       "if(!formImg && drawStrip(ctx,p.role,action,ph,h))return;",
                        "drawFighter(ctx,img,p.role,pose,h,hue);",
                        "drawAttack(ctx,role,t,hue,scale<1.5,event[8]||0);",
                        "drawImpact(ctx,t,hue,role);",
@@ -2617,7 +2617,7 @@ class FrontendDuelChecks(unittest.TestCase):
         self.assertIn('"/anim_review": ("anim_review.html", "text/html; charset=utf-8")', web)
         self.assertIn('f"/assets/anim/{role}/{sheet}.png"', web)
         self.assertIn('for sheet in ("attack_sheet", "move_sheet")', web)
-        self.assertIn('for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin")', web)
+        self.assertIn('for role in ("liang", "adi", "jaden", "luna", "huomian", "nalin", "goku")', web)
         self.assertIn("onion", review)
         self.assertIn("剪影模式", review)
         self.assertIn("loadRole", review)

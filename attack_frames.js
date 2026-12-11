@@ -1019,6 +1019,7 @@ export function drawSpinBody(ctx, x, y, turns) {
 // 资产可被同名手绘 PNG 直接替换，加载与采样逻辑不变。
 const STRIP_DIRS = {
   0: 'liang', 1: 'adi', 2: 'jaden', 3: 'luna', 4: 'huomian', 5: 'nalin',
+  6: 'goku',
 };
 export const STRIP_COUNTS = {attack: 12, move: 8};
 // 帧画布内精灵区的高度（画布上方/左右带留白，供出招位移使用）。

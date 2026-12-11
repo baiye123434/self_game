@@ -275,6 +275,7 @@ ROLES = {
     "luna": dict(src="assets/fighter-3.png", power=1.20, lean=1.25),
     "huomian": dict(src="assets/fighter-4.png", power=0.85, lean=0.70),
     "nalin": dict(src="assets/fighter-5.png", power=1.05, lean=1.00),
+    "goku": dict(src="assets/fighter-6.png", power=1.10, lean=1.15),
 }
 
 
