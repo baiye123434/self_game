@@ -42,11 +42,16 @@ class CrateRule:
                 continue
             if now >= item["expires"]:
                 continue
+            # 武器加成到期要收回，否则捡过一次就永远捡不了第二把。
+            for p in arena.players.values():
+                if p.bonus_damage and now >= p.bonus_until:
+                    p.bonus_damage = 0
             near = [(math.hypot(p.x-item["x"],p.y-item["y"]),p.id,p)
                     for p in arena.players.values() if p.hp and not p.bonus_damage]
             if near and min(near)[0] <= 38:
                 p = min(near)[2]
                 p.bonus_damage = self.weapon_bonus
+                p.bonus_until = now + CRATE_WEAPON_LIFE
                 gain = min(ITEM_ENERGY["weapon"], SKILL_ENERGY_MAX - p.energy)
                 p.energy = min(SKILL_ENERGY_MAX, p.energy + ITEM_ENERGY["weapon"])
                 # 最后一参带本次充能值：前端在拾取点飘一个「+N 能量」，

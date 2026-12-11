@@ -11,6 +11,7 @@ class Player:
     team: int = 1
     is_dummy: bool = False
     bonus_damage: int = 0
+    bonus_until: float = 0
     x: float = 0
     y: float = 0
     hp: int = 200
@@ -68,6 +69,7 @@ class Player:
         self.x, self.y = SPAWNS[self.slot]
         self.hp, self.revive_at = self.max_hp, 0
         self.bonus_damage = 0
+        self.bonus_until = 0
         self.cooldown = now
         self.dash_ready_at = now
         self.facing, self.last_direction = 1, (1, 0)
